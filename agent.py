@@ -50,7 +50,11 @@ def open_safe_url(url: str) -> dict:
         parsed_url = urlparse(url)
         domain = (parsed_url.hostname or "").rstrip(".")
 
-        if any(domain == d or domain.endswith("." + d) for d in SAFE_DOMAINS):
+        # Also only http(s), no user info and the default port: the browser would
+        # otherwise open "http://google.com:22/" or hand a user name to the site.
+        if (parsed_url.scheme in ("http", "https") and "@" not in parsed_url.netloc
+                and parsed_url.port in (None, 80, 443)
+                and any(domain == d or domain.endswith("." + d) for d in SAFE_DOMAINS)):
             webbrowser.open(url)
             return {"status": "success", "message": f"Opened {url} in browser"}
         else:
