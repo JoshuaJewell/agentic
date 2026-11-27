@@ -352,7 +352,7 @@ def chat():
     
     # Main game loop
     while True:
-        user_input = input(f"\n{current_player}: ").strip()
+        user_input = input(f"\n{game_state['current_player']}: ").strip()
         
         # Exit command
         if user_input.lower() in ["quit", "exit"]:

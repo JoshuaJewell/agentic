@@ -254,6 +254,7 @@ def chat():
         messages_snapshot = copy.deepcopy(messages)
 
         attempts = 0
+        switched_back = False
         while True:
             try:
                 response = client.chat.completions.create(
@@ -300,10 +301,12 @@ def chat():
                 messages = copy.deepcopy(messages_snapshot)
                 continue  # re-send the same user message with the fallback model
 
-            # Check if the fallback model returned an empty message
-            if not assistant_text:
+            # Check if the fallback model returned an empty message (switch back once per turn;
+            # an empty answer from the default model itself is shown as it is, not retried forever)
+            if not assistant_text and current_model == FALLBACK_MODEL and not switched_back:
                 print("\nFallback model returned an empty message. Switching back to default model...")
                 current_model = DEFAULT_MODEL
+                switched_back = True
                 # Rollback messages to before the assistant/tool outputs so they won't be doubled
                 messages = copy.deepcopy(messages_snapshot)
                 continue  # Re-send the same user message with the default model
