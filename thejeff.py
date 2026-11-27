@@ -326,7 +326,8 @@ def start_game():
     
     # Determine starting player
     game_state["current_player"] = determine_starting_player()
-    game_state["game_started"] = True
+    # game_started is set in chat() after the opening, as thejeffparadox.jl
+    # does: set here, the opening prompt never carried the GAME START brief.
     
     print(f"\n=== GAME START ===")
     print(f"Starting player: {game_state['current_player']}")
@@ -349,6 +350,7 @@ def chat():
         messages=messages,
         tools=tools,
     ).choices[0].message.content)
+    game_state["game_started"] = True
     
     # Main game loop
     while True:

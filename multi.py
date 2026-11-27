@@ -74,11 +74,16 @@ def open_safe_url(url: str) -> dict:
         if not is_valid_url(url):
             return {"status": "error", "message": f"Invalid URL format: {url}"}
 
+        # Browsers read a backslash as "/" (so "https://evil.example\.google.com"
+        # opens evil.example) and drop control characters, while urlparse keeps
+        # them in the host: refuse such URLs, then match the parsed host name
+        # (no port, no user info) against each safe domain and its subdomains.
+        if "\\" in url or any(ord(c) < 33 or ord(c) == 127 for c in url):
+            return {"status": "error", "message": f"Invalid URL format: {url}"}
         parsed_url = urlparse(url)
-        domain = parsed_url.netloc.lower()
-        base_domain = ".".join(domain.split(".")[-2:])
+        domain = (parsed_url.hostname or "").rstrip(".")
 
-        if base_domain in SAFE_DOMAINS:
+        if any(domain == d or domain.endswith("." + d) for d in SAFE_DOMAINS):
             webbrowser.open(url)
             return {"status": "success", "message": f"Opened {url} in browser"}
         else:
