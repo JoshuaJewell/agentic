@@ -49,15 +49,14 @@ def load_players() -> List[Dict]:
             file.write(PLAYER_SCHEMA)
         return yaml.safe_load(PLAYER_SCHEMA)["players"]
 
-def roll_d6()::Dict{String, Any}
+def roll_d6() -> Dict:
     """Simulate a D6 die roll"""
-    result = rand(1:6)
-    return Dict(
-        "status" => "success",
-        "roll" => result,
-        "description" => "D6 roll result: $result"
-    )
-end
+    result = random.randint(1, 6)
+    return {
+        "status": "success",
+        "roll": result,
+        "description": f"D6 roll result: {result}"
+    }
 
 def update_faction_slider(direction: str, amount: int = 1) -> Dict:
     """Update faction alignment slider and check for extreme events"""
